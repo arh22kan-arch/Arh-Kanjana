@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ฟอร์มรายงานงานช่าง / Technician Work Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #F4F3FB; min-height: 100vh; padding: 20px; }
+  .container { max-width: 700px; margin: 0 auto; }
+
+  .page-header { background: #534AB7; color: #fff; border-radius: 12px 12px 0 0; padding: 20px 24px; display: flex; align-items: center; gap: 14px; }
+  .page-header .icon { width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .page-header h1 { font-size: 18px; font-weight: 600; }
+  .page-header p { font-size: 12px; opacity: 0.8; margin-top: 3px; }
+
+  .card { background: #fff; border: 1px solid #E8E6F5; margin-bottom: 1px; padding: 20px 24px; }
+  .card:last-of-type { border-radius: 0 0 12px 12px; margin-bottom: 0; }
+
+  .sec-title { font-size: 11px; font-weight: 600; color: #534AB7; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1.5px solid #EEEDFE; display: flex; align-items: center; gap: 6px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .row1 { margin-bottom: 12px; }
+  .row2:last-child, .row3:last-child, .row1:last-child { margin-bottom: 0; }
+
+  .fg { display: flex; flex-direction: column; gap: 4px; }
+  .lbl { font-size: 12px; font-weight: 600; color: #3C3489; }
+  .lbl-en { font-size: 10px; color: #888; font-weight: 400; }
+  .req { color: #D85A30; }
+
+  input[type="text"], input[type="date"], input[type="number"], input[type="time"], select, textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid #D5D3F0;
+    border-radius: 8px; font-size: 13px; font-family: inherit;
+    background: #FAFAFE; color: #2C2A5C; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #534AB7; box-shadow: 0 0 0 3px rgba(83,74,183,0.12); background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  .status-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sbadge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid transparent; transition: all .15s; user-select: none; }
+  .sbadge.pending { background: #FAEEDA; color: #633806; border-color: #FAC775; }
+  .sbadge.inprogress { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+  .sbadge.done { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+  .sbadge.selected { box-shadow: 0 0 0 2.5px #534AB7; font-weight: 700; }
+
+  .upload-zone { border: 2px dashed #C5C2EC; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; background: #FAFAFE; transition: border-color .15s; position: relative; }
+  .upload-zone:hover { border-color: #534AB7; background: #F0EFFE; }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone .uz-icon { font-size: 28px; margin-bottom: 6px; }
+  .upload-zone p { font-size: 13px; color: #666; }
+  .upload-zone span { color: #534AB7; font-weight: 600; }
+  .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px,1fr)); gap: 8px; margin-top: 10px; }
+  .pthumb { aspect-ratio:1; border-radius: 8px; overflow: hidden; border: 1px solid #D5D3F0; position: relative; }
+  .pthumb img { width:100%; height:100%; object-fit:cover; }
+  .del-btn { position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.6); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:11px; }
+
+  .date-diff { font-size: 11px; color: #534AB7; font-weight: 600; margin-top: 3px; min-height: 16px; }
+
+  .btn-row { display: flex; gap: 10px; padding: 20px 24px; background: #fff; border-radius: 0 0 12px 12px; border-top: 1px solid #E8E6F5; }
+  .btn-submit { flex: 1; padding: 12px; border-radius: 10px; background: #534AB7; color: #fff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; display: flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; }
+  .btn-submit:hover { background: #3C3489; }
+  .btn-submit:disabled { background: #AFA9EC; cursor: not-allowed; }
+  .btn-clear { padding: 12px 18px; border-radius: 10px; background: #fff; color: #666; border: 1px solid #D5D3F0; font-size: 13px; cursor: pointer; font-family: inherit; transition: background .15s; }
+  .btn-clear:hover { background: #F4F3FB; }
+  .btn-history { padding: 12px 16px; border-radius: 10px; background: #EAF3DE; color: #27500A; border: 1px solid #97C459; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background .15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn-history:hover { background: #C0DD97; }
+
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Modal */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+  .modal-bg.show { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 28px 24px; text-align: center; max-width: 320px; width: 90%; box-shadow: 0 8px 32px rgba(83,74,183,0.18); }
+  .modal-icon { font-size: 44px; margin-bottom: 10px; }
+  .modal h3 { font-size: 17px; font-weight: 700; color: #2C2A5C; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: #666; line-height: 1.6; }
+  .modal button { margin-top: 18px; padding: 10px 28px; border-radius: 8px; background: #534AB7; color: #fff; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .modal button:hover { background: #3C3489; }
+
+  @media (max-width: 500px) { .row2, .row3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-header">
+    <div class="icon">🔧</div>
+    <div>
+      <h1>ฟอร์มรายงานงานช่าง / Technician Work Report</h1>
+      <p>Socon Corporation Group — Maintenance &amp; Engineering</p>
+    </div>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="card">
+    <div class="sec-title">🪪 ข้อมูลทั่วไป / General Information</div>
+    <div class="row3">
+      <div class="fg">
+        <label class="lbl">เลขที่รายงาน <span class="req">*</span><br><span class="lbl-en">Report No.</span></label>
+        <input type="text" id="reportNo" placeholder="MR-2569-0001" />
+      </div>
+      <div class="fg">
+        <label class="lbl">วันที่ปฏิบัติงาน <span class="req">*</span><br><span class="lbl-en">Work Date</span></label>
+        <input type="date" id="workDate" />
+      </div>
+      <div class="fg">
+        <label class="lbl">ชื่อช่าง<br><span class="lbl-en">Technician Name</span></label>
+        <input type="text" id="technician" placeholder="ระบุชื่อ / Enter name" />
+      </div>
+    </div>
+    <div class="row2">
+      <div class="fg">
+        <label class="lbl">อาคาร / พื้นที่<br><span class="lbl-en">Building / Location</span></label>
+        <input type="text" id="location" placeholder="เช่น อาคาร A ชั้น 3" />
+      </div>
+      <div class="fg">
+        <label class="lbl">ประเภทงาน<br><span class="lbl-en">Work Type</span></label>
+        <select id="workType">
+          <option value="">-- เลือก / Select --</option>
+          <option>งานไฟฟ้า / Electrical</option>
+          <option>งานประปา / Plumbing</option>
+          <option>งานแอร์และระบบทำความเย็น / Air Conditioning</option>
+          <option>งานโครงสร้างและซ่อมแซม / Structural &amp; Repair</option>
+          <option>งานสวนและภูมิทัศน์ / Landscaping</option>
+          <option>งานทาสีและตกแต่ง / Painting &amp; Decoration</option>
+          <option>งานระบบรักษาความปลอดภัย / Security System</option>
+          <option>อื่นๆ / Other</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <div class="sec-title">📋 รายละเอียดงาน / Work Details</div>
+    <div class="row1">
+      <div class="fg">
+        <label class="lbl">รายละเอียดงานที่ดำเนินการ <span class="req">*</span><br><span class="lbl-en">Description of Work Performed</span></label>
+        <textarea id="workDetail" placeholder="อธิบายรายละเอียดงาน / Describe the work performed..."></textarea>
+      </div>
+    </div>
+    <div class="row1">
+      <div class="fg">
+        <label class="lbl">วัสดุ / อุปกรณ์ที่ใช้<br><span class="lbl-en">Materials / Equipment Used</span></label>
+        <textarea id="materials" placeholder="ระบุวัสดุและอุปกรณ์ / List materials used" style="min-height:60px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="card">
+    <div class="sec-title">📅 ระยะเวลาดำเนินงาน / Work Duration</div>
+    <div class="row2">
+      <div class="fg">
+        <label class="lbl">วันที่เริ่มงาน <span class="req">*</span><br><span class="lbl-en">Start Date</span></label>
+        <input type="date" id="startDate" oninput="calcDiff()" />
+      </div>
+      <div class="fg">
+        <label class="lbl">วันที่เสร็จสิ้น <span class="req">*</span><br><span class="lbl-en">End Date</span></label>
+        <input type="date" id="endDate" oninput="calcDiff()" />
+        <div class="date-diff" id="dateDiff"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="fg">
+        <label class="lbl">เวลาเริ่ม<br><span class="lbl-en">Start Time</span></label>
+        <input type="time" id="startTime" />
+      </div>
+      <div class="fg">
+        <label class="lbl">เวลาเสร็จ<br><span class="lbl-en">End Time</span></label>
+        <input type="time" id="endTime" />
+      </div>
+      <div class="fg">
+        <label class="lbl">จำนวนช่าง (คน)<br><span class="lbl-en">No. of Technicians</span></label>
+        <input type="number" id="numTech" placeholder="1" min="1" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="card">
+    <div class="sec-title">📊 สถานะงาน / Work Status</div>
+    <div class="status-row">
+      <div class="sbadge pending selected" onclick="selectStatus(this)" data-val="รอดำเนินการ / Pending">⏰ รอดำเนินการ / Pending</div>
+      <div class="sbadge inprogress" onclick="selectStatus(this)" data-val="กำลังดำเนินการ / In Progress">⚙️ กำลังดำเนินการ / In Progress</div>
+      <div class="sbadge done" onclick="selectStatus(this)" data-val="เสร็จสิ้น / Completed">✅ เสร็จสิ้น / Completed</div>
+    </div>
+    <input type="hidden" id="statusVal" value="รอดำเนินการ / Pending" />
+    <div style="margin-top:12px;">
+      <div class="fg">
+        <label class="lbl">หมายเหตุ / Remarks<br><span class="lbl-en">Additional notes</span></label>
+        <textarea id="remark" placeholder="หมายเหตุ / Notes..." style="min-height:56px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5 -->
+  <div class="card">
+    <div class="sec-title">📷 รูปภาพประกอบ / Supporting Photos</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFiles(this.files)" />
+      <div class="uz-icon">📤</div>
+      <p><span>คลิกเพื่อเลือกรูป / Click to upload</span></p>
+      <p style="font-size:11px; margin-top:4px; color:#999;">ลากวางที่นี่ · JPG, PNG · สูงสุด 10 ไฟล์</p>
+    </div>
+    <div class="preview-grid" id="previewGrid"></div>
+    <p style="font-size:11px; color:#999; margin-top:8px;">ℹ️ บันทึกเฉพาะชื่อไฟล์ลง Sheets / Photo filenames saved to Sheets</p>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn-clear" onclick="clearForm()">🔄 ล้างข้อมูล / Clear</button>
+    <button class="btn-history" onclick="window.open('https://docs.google.com/spreadsheets/d/1nutbyPBbz5cj1Tgwn8MuO14of2mg4T6k9gWbfQf52yk/edit', '_blank')">📊 ดูรายงานย้อนหลัง</button>
+    <button class="btn-submit" id="saveBtn" onclick="submitForm()">📤 ส่งข้อมูล / Submit to Sheets</button>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-icon" id="modalIcon">✅</div>
+    <h3 id="modalTitle">บันทึกสำเร็จ!</h3>
+    <p id="modalMsg">ข้อมูลถูกบันทึกลง Google Sheets เรียบร้อยแล้ว</p>
+    <button onclick="closeModal()">ตกลง / OK</button>
+  </div>
+</div>
+
+<script>
+  // ===== URL ของ Google Apps Script =====
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz8TXxlfjgbmZY8lrHpJY4mtl81UAXSYts2u2NBMUPS-2mXwQSq9j3W3nLFt-5JdPlJjw/exec';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('workDate').value = today;
+  document.getElementById('startDate').value = today;
+
+  let images = [];
+
+  function calcDiff() {
+    const s = document.getElementById('startDate').value;
+    const e = document.getElementById('endDate').value;
+    const el = document.getElementById('dateDiff');
+    if (!s || !e) { el.textContent = ''; return; }
+    const diff = Math.round((new Date(e) - new Date(s)) / 86400000);
+    if (diff < 0) { el.textContent = '⚠️ วันเสร็จต้องไม่ก่อนวันเริ่ม'; el.style.color = '#D85A30'; }
+    else { el.textContent = '📆 ระยะเวลา ' + (diff + 1) + ' วัน / Duration: ' + (diff + 1) + ' day' + (diff > 0 ? 's' : ''); el.style.color = '#534AB7'; }
+  }
+
+  function selectStatus(el) {
+    document.querySelectorAll('.sbadge').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('statusVal').value = el.dataset.val;
+  }
+
+  function handleFiles(files) {
+    const grid = document.getElementById('previewGrid');
+    Array.from(files).slice(0, 10 - images.length).forEach(f => {
+      const url = URL.createObjectURL(f);
+      const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      images.push({ id, url, name: f.name });
+      const thumb = document.createElement('div');
+      thumb.className = 'pthumb'; thumb.dataset.id = id;
+      thumb.innerHTML = '<img src="' + url + '" alt="' + f.name + '" /><button class="del-btn" onclick="removeImg(\'' + id + '\')">✕</button>';
+      grid.appendChild(thumb);
+    });
+  }
+
+  function removeImg(id) {
+    images = images.filter(i => i.id !== id);
+    const el = document.querySelector('[data-id="' + id + '"]');
+    if (el) el.remove();
+  }
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = '#534AB7'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.style.borderColor = ''; handleFiles(e.dataTransfer.files); });
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  function showModal(ok, title, msg) {
+    document.getElementById('modalIcon').textContent = ok ? '✅' : '⚠️';
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMsg').textContent = msg;
+    document.getElementById('modalBg').classList.add('show');
+  }
+  function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+  async function submitForm() {
+    const checks = [
+      { id: 'reportNo', label: 'เลขที่รายงาน / Report No.' },
+      { id: 'workDate', label: 'วันที่ปฏิบัติงาน / Work Date' },
+      { id: 'workDetail', label: 'รายละเอียดงาน / Work Details' },
+      { id: 'startDate', label: 'วันที่เริ่มงาน / Start Date' },
+      { id: 'endDate', label: 'วันที่เสร็จสิ้น / End Date' }
+    ];
+    for (const c of checks) {
+      if (!val(c.id)) { showModal(false, 'กรอกข้อมูลไม่ครบ', 'กรุณากรอก: ' + c.label); return; }
+    }
+    if (new Date(val('endDate')) < new Date(val('startDate'))) {
+      showModal(false, 'วันที่ไม่ถูกต้อง', 'วันที่เสร็จสิ้นต้องไม่ก่อนวันที่เริ่มงาน'); return;
+    }
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> กำลังส่งข้อมูล...';
+
+    const payload = {
+      reportNo: val('reportNo'), workDate: val('workDate'), technician: val('technician'),
+      location: val('location'), workType: val('workType'), workDetail: val('workDetail'),
+      materials: val('materials'), startDate: val('startDate'), endDate: val('endDate'),
+      startTime: val('startTime'), endTime: val('endTime'), numTech: val('numTech'),
+      status: document.getElementById('statusVal').value, remark: val('remark'),
+      photos: images.map(i => i.name).join(', ')
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showModal(true, 'บันทึกสำเร็จ! / Saved!', 'ข้อมูลถูกบันทึกลง Google Sheets เรียบร้อยแล้ว\nData has been saved to Google Sheets.');
+      clearForm();
+    } catch (err) {
+      showModal(false, 'เกิดข้อผิดพลาด / Error', 'ไม่สามารถส่งข้อมูลได้: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '📤 ส่งข้อมูล / Submit to Sheets';
+    }
+  }
+
+  function clearForm() {
+    ['reportNo','technician','location','workDetail','materials','remark'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('workDate').value = today;
+    document.getElementById('startDate').value = today;
+    document.getElementById('endDate').value = '';
+    document.getElementById('startTime').value = '';
+    document.getElementById('endTime').value = '';
+    document.getElementById('numTech').value = '';
+    document.getElementById('workType').value = '';
+    document.getElementById('dateDiff').textContent = '';
+    document.getElementById('previewGrid').innerHTML = '';
+    images = [];
+    selectStatus(document.querySelectorAll('.sbadge')[0]);
+  }
+</script>
+</body>
+</html>
